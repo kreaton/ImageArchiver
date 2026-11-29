@@ -1,0 +1,139 @@
+<Window x:Class="ImageArchiver.Wpf.HelpWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ImageArchiver Help"
+        Icon="app.ico"
+        Width="640" Height="680" MinWidth="420" MinHeight="300"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Window.Resources>
+        <Style TargetType="Paragraph">
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+        <Style x:Key="H1" TargetType="Paragraph">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style x:Key="H2" TargetType="Paragraph">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,14,0,4" />
+        </Style>
+        <Style TargetType="List">
+            <Setter Property="Margin" Value="0,0,0,10" />
+            <Setter Property="Padding" Value="20,0,0,0" />
+        </Style>
+        <Style TargetType="ListItem">
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Padding="16,10">
+            <Button Content="Close" IsCancel="True" MinWidth="96" HorizontalAlignment="Right" Click="OnClose" />
+        </Border>
+        <FlowDocumentScrollViewer VerticalScrollBarVisibility="Auto" IsToolBarVisible="False" Focusable="False">
+            <FlowDocument PagePadding="24,20,24,8" FontFamily="Segoe UI" FontSize="14" TextAlignment="Left"
+                          Foreground="{DynamicResource TextFillColorPrimaryBrush}" Background="Transparent">
+                <Paragraph Style="{StaticResource H1}">How ImageArchiver works</Paragraph>
+                <Paragraph>
+                    ImageArchiver copies JPEG and HEIC photos (.jpg, .jpeg, .heic, .heif) from a source folder into a target archive,
+                    sorted into yyyy-MM folders by the smallest date found for each photo, and records every file in a catalog.
+                    Archiving never changes the source. The source tools below work on the source alone, and two of them change it, but only after you confirm.
+                </Paragraph>
+
+                <Paragraph Style="{StaticResource H2}">Source and Target</Paragraph>
+                <Paragraph>
+                    <Bold>Source</Bold> is the folder tree where your photos are now; every subfolder is included.
+                    <Bold>Target</Bold> is where the archive is built. Type a path, choose <Bold>Browse...</Bold>,
+                    or open the list to pick a folder you used before.
+                </Paragraph>
+                <Paragraph>
+                    The folders you use are remembered, most recent first, and the last ones are filled in when the app starts.
+                    A source is remembered when you run any action on it, a target when you choose Start.
+                    The catalog format and the duplicate setting are remembered too.
+                </Paragraph>
+
+                <Paragraph Style="{StaticResource H2}">Catalog</Paragraph>
+                <Paragraph>
+                    Every file handled gets a row in the catalog in the target root: <Bold>CSV</Bold> writes catalog.csv,
+                    which opens in Excel; <Bold>SQLite</Bold> writes catalog.db, for queries. The catalog says what happened to each file
+                    (copied, renamed, skipped, duplicate or failed), which date was used, and why.
+                </Paragraph>
+
+                <Paragraph Style="{StaticResource H2}">Suppress duplicates</Paragraph>
+                <Paragraph>
+                    When checked (the default), identical content is stored only once, whatever its file dates and wherever it is in the source.
+                    When unchecked, the same bytes with another modified date count as a new photo and are stored under a new name.
+                </Paragraph>
+
+                <Paragraph Style="{StaticResource H2}">Start, Cancel and Open target folder</Paragraph>
+                <Paragraph>
+                    <Bold>Start</Bold> archives the source into the target. Each file is listed as it's handled.
+                    <Bold>Cancel</Bold> stops after the current file, so the catalog stays accurate. Runs can be repeated:
+                    photos already archived are skipped. When a run ends, <Bold>Open target folder</Bold> shows the archive in Explorer.
+                </Paragraph>
+
+                <Paragraph Style="{StaticResource H2}">Source tools</Paragraph>
+                <List MarkerStyle="Disc">
+                    <ListItem>
+                        <Paragraph>
+                            <Bold>Find duplicates</Bold> is a dry run: it lists the groups of identical photos in the source, with the one an
+                            archive run would keep first. Nothing is changed.
+                        </Paragraph>
+                    </ListItem>
+                    <ListItem>
+                        <Paragraph>
+                            <Bold>Update source dates...</Bold> sets each source photo's created and modified dates to its smallest detected date.
+                            The contents aren't touched, but the previous dates are not kept. You are asked first.
+                        </Paragraph>
+                    </ListItem>
+                    <ListItem>
+                        <Paragraph>
+                            <Bold>Fix extensions...</Bold> looks at what each photo file really contains, by its first bytes, and lists those whose
+                            extension is wrong: a PNG, GIF, WebP, MP4 or MOV video, or a HEIC photo named .jpg, or a JPEG named .heic.
+                            Nothing is changed until you confirm; then each file is renamed to the right extension (for example photo.jpg to photo.png).
+                            An XMP sidecar next to the file (photo.jpg.xmp) is renamed with it. If the new name is taken, _1, _2 and so on is added.
+                        </Paragraph>
+                    </ListItem>
+                    <ListItem>
+                        <Paragraph>
+                            <Bold>Remove invalid files...</Bold> lists the photo files that can't be photos: empty files, files whose contents aren't
+                            any known image or video, and JPEGs that are cut off before the end of their image data, as after an interrupted copy or download.
+                            Files that are only misnamed are not invalid; the status line says how many there are, so you can fix them with Fix extensions.
+                            Nothing is changed until you confirm; then the files are moved to the Recycle Bin, where you can restore them.
+                            On network shares and removable drives there is no Recycle Bin, and Windows deletes them for good; you are warned about that first.
+                        </Paragraph>
+                    </ListItem>
+                </List>
+                <Paragraph>
+                    Tip: run Fix extensions before Remove invalid files, and both before archiving. Renamed PNGs and videos are no longer
+                    photo files, so archiving leaves them out instead of failing on them.
+                </Paragraph>
+
+                <Paragraph Style="{StaticResource H2}">Working with the list of files</Paragraph>
+                <Paragraph>
+                    <Bold>Double-click</Bold> a line, or select it and press <Bold>Enter</Bold>, to open that file in the program Windows uses
+                    for it, such as Photos. <Bold>Right-click</Bold> for more: open the archived copy, show the file in Explorer,
+                    or copy its path or the line itself. <Bold>Ctrl+C</Bold> copies the paths of the selected lines;
+                    Ctrl-click and Shift-click select several. This makes it easy to compare two files the duplicate check grouped together.
+                </Paragraph>
+                <Paragraph>
+                    Duplicates are files with exactly the same bytes, so they look identical. On an iPhone they often come from editing
+                    (IMG_E1234.JPG is the edited version of IMG_1234), from duplicating a photo, or from saving a photo again from Messages,
+                    WhatsApp or a shared album, which gives the copy a new number and date.
+                </Paragraph>
+
+                <Paragraph Style="{StaticResource H2}">Keyboard</Paragraph>
+                <Paragraph>
+                    <Bold>F1</Bold> in the main window opens this help, and <Bold>Esc</Bold> closes it.
+                </Paragraph>
+
+                <Paragraph Style="{StaticResource H2}">Where things are kept</Paragraph>
+                <Paragraph>
+                    The folder history and options are saved in %AppData%\ImageArchiver\settings.json. Delete that file to clear the history.
+                </Paragraph>
+            </FlowDocument>
+        </FlowDocumentScrollViewer>
+    </DockPanel>
+</Window>

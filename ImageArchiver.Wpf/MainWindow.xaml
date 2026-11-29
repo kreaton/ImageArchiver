@@ -6,8 +6,13 @@
         Width="820" Height="600" MinWidth="600" MinHeight="420"
         WindowStartupLocation="CenterScreen"
         Closing="OnClosing">
+    <Window.CommandBindings>
+        <!-- ApplicationCommands.Help comes with F1 as its key. -->
+        <CommandBinding Command="ApplicationCommands.Help" Executed="OnHelp" />
+    </Window.CommandBindings>
     <Grid Margin="16">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -23,11 +28,13 @@
         </Grid.ColumnDefinitions>
 
         <Label Grid.Row="0" Content="Source" Target="{Binding ElementName=SourceBox}" VerticalAlignment="Center" Margin="0,0,12,8" />
-        <TextBox x:Name="SourceBox" Grid.Row="0" Grid.Column="1" Margin="0,0,8,8" TextChanged="OnPathChanged" />
+        <ComboBox x:Name="SourceBox" Grid.Row="0" Grid.Column="1" Margin="0,0,8,8" IsEditable="True" IsTextSearchEnabled="False"
+                  TextBoxBase.TextChanged="OnPathChanged" ToolTip="Type a folder, or pick one used before from the list" />
         <Button Grid.Row="0" Grid.Column="2" Content="Browse..." Margin="0,0,0,8" Click="OnBrowseSource" />
 
         <Label Grid.Row="1" Content="Target" Target="{Binding ElementName=TargetBox}" VerticalAlignment="Center" Margin="0,0,12,8" />
-        <TextBox x:Name="TargetBox" Grid.Row="1" Grid.Column="1" Margin="0,0,8,8" TextChanged="OnPathChanged" />
+        <ComboBox x:Name="TargetBox" Grid.Row="1" Grid.Column="1" Margin="0,0,8,8" IsEditable="True" IsTextSearchEnabled="False"
+                  TextBoxBase.TextChanged="OnPathChanged" ToolTip="Type a folder, or pick one used before from the list" />
         <Button Grid.Row="1" Grid.Column="2" Content="Browse..." Margin="0,0,0,8" Click="OnBrowseTarget" />
 
         <Label Grid.Row="2" Content="Catalog" Target="{Binding ElementName=CatalogBox}" VerticalAlignment="Center" Margin="0,0,12,8" />
@@ -40,31 +47,59 @@
                       ToolTip="Never store identical content twice, even when the modified dates differ. Without this, the same bytes with another modified date are stored under a new name." />
         </StackPanel>
 
-        <DockPanel Grid.Row="3" Grid.ColumnSpan="3" Margin="0,4,0,12">
+        <DockPanel Grid.Row="3" Grid.ColumnSpan="3" Margin="0,4,0,8">
             <Button x:Name="AboutButton" DockPanel.Dock="Right" Margin="8,0,0,0" Click="OnAbout" ToolTip="About ImageArchiver and updates"
                     AutomationProperties.Name="About ImageArchiver">
                 <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE946;" />
+            </Button>
+            <Button DockPanel.Dock="Right" Margin="8,0,0,0" Command="ApplicationCommands.Help" ToolTip="Help (F1)"
+                    AutomationProperties.Name="Help">
+                <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE897;" />
             </Button>
             <StackPanel Orientation="Horizontal">
                 <Button x:Name="StartButton" Content="Start" MinWidth="96" IsEnabled="False" Style="{StaticResource AccentButtonStyle}" Click="OnStart" />
                 <Button x:Name="CancelButton" Content="Cancel" MinWidth="96" Margin="8,0,0,0" IsEnabled="False" Click="OnCancel" />
                 <Button x:Name="OpenButton" Content="Open target folder" Margin="8,0,0,0" Visibility="Collapsed" Click="OnOpenTarget" />
-                <Button x:Name="DuplicatesButton" Content="Find duplicates" Margin="24,0,0,0" IsEnabled="False" Click="OnFindDuplicates"
-                        ToolTip="A dry run on the source alone: reports what archiving would leave out. Nothing is copied or changed." />
-                <Button x:Name="DatesButton" Content="Update source dates..." Margin="8,0,0,0" IsEnabled="False" Click="OnUpdateDates"
-                        ToolTip="Sets each source file's created and modified dates to its smallest detected date. The previous dates are not kept." />
             </StackPanel>
         </DockPanel>
 
-        <ProgressBar x:Name="Bar" Grid.Row="4" Grid.ColumnSpan="3" Height="8" Margin="0,0,0,8" />
+        <WrapPanel Grid.Row="4" Grid.ColumnSpan="3" Margin="0,0,0,12">
+            <TextBlock Text="Source tools:" VerticalAlignment="Center" Margin="0,0,12,0"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Button x:Name="DuplicatesButton" Content="Find duplicates" IsEnabled="False" Click="OnFindDuplicates"
+                    ToolTip="A dry run on the source alone: reports what archiving would leave out. Nothing is copied or changed." />
+            <Button x:Name="DatesButton" Content="Update source dates..." Margin="8,0,0,0" IsEnabled="False" Click="OnUpdateDates"
+                    ToolTip="Sets each source file's created and modified dates to its smallest detected date. The previous dates are not kept." />
+            <Button x:Name="ExtensionsButton" Content="Fix extensions..." Margin="8,0,0,0" IsEnabled="False" Click="OnFixExtensions"
+                    ToolTip="Finds photo files whose contents are something else, such as a PNG or an MP4 named .jpg, and offers to rename them." />
+            <Button x:Name="InvalidButton" Content="Remove invalid files..." Margin="8,0,0,0" IsEnabled="False" Click="OnRemoveInvalid"
+                    ToolTip="Finds photo files that are empty, unrecognizable or cut off, and offers to move them to the Recycle Bin." />
+        </WrapPanel>
 
-        <TextBlock x:Name="StatusText" Grid.Row="5" Grid.ColumnSpan="3" Margin="0,0,0,8" TextTrimming="CharacterEllipsis" Text="Choose a source and a target directory." />
+        <ProgressBar x:Name="Bar" Grid.Row="5" Grid.ColumnSpan="3" Height="8" Margin="0,0,0,8" />
 
-        <ListBox x:Name="LogList" Grid.Row="6" Grid.ColumnSpan="3"
+        <TextBlock x:Name="StatusText" Grid.Row="6" Grid.ColumnSpan="3" Margin="0,0,0,8" TextTrimming="CharacterEllipsis" Text="Choose a source and a target directory." />
+
+        <ListBox x:Name="LogList" Grid.Row="7" Grid.ColumnSpan="3" SelectionMode="Extended"
+                 MouseDoubleClick="OnLogDoubleClick" KeyDown="OnLogKeyDown" ContextMenuOpening="OnLogMenuOpening"
                  FontFamily="Cascadia Mono, Consolas" FontSize="12"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                  VirtualizingPanel.IsVirtualizing="True"
                  VirtualizingPanel.VirtualizationMode="Recycling">
+            <ListBox.CommandBindings>
+                <CommandBinding Command="ApplicationCommands.Copy" Executed="OnCopyPaths" />
+            </ListBox.CommandBindings>
+            <ListBox.ContextMenu>
+                <ContextMenu>
+                    <MenuItem x:Name="OpenMenu" Header="_Open" InputGestureText="Enter" Click="OnOpenFile" />
+                    <MenuItem x:Name="OpenArchivedMenu" Header="Open the _archived copy" Click="OnOpenArchived" />
+                    <MenuItem x:Name="ShowMenu" Header="_Show in Explorer" Click="OnShowInExplorer" />
+                    <Separator />
+                    <MenuItem x:Name="CopyPathMenu" Header="_Copy path" InputGestureText="Ctrl+C" Click="OnCopyPaths" />
+                    <MenuItem x:Name="CopyArchivedMenu" Header="Copy archived _path" Click="OnCopyArchivedPaths" />
+                    <MenuItem x:Name="CopyLineMenu" Header="Copy _line" Click="OnCopyLines" />
+                </ContextMenu>
+            </ListBox.ContextMenu>
             <ListBox.ItemContainerStyle>
                 <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
                     <Setter Property="Padding" Value="8,1" />
@@ -74,7 +109,7 @@
             </ListBox.ItemContainerStyle>
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" ToolTip="{Binding}" />
+                    <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text}" />
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
