@@ -31,7 +31,7 @@ archive/
 
 The installer isn't code-signed, so Windows may warn you about it. To continue, choose **More info → Run anyway**.
 
-To get a newer version later, click the ⓘ button and choose **Check for updates**. To remove the app, use **Settings → Apps → Installed apps** in Windows.
+The app checks for a newer version each time it starts, downloads it in the background and installs it when you close the app. To update right away, click the ⓘ button and choose **Check for updates**. To remove the app, use **Settings → Apps → Installed apps** in Windows.
 
 ## How to use it
 
@@ -227,7 +227,7 @@ A progress bar shows while it runs. Ctrl+C stops after the current file.
 
 Every push to `main` runs the tests, builds the app on GitHub Actions and publishes a new release, one patch version higher than the last (`.github/workflows/release.yml`). To push without releasing, add `[skip ci]` to the commit message. You can also start a release by hand from the repository's Actions tab, or run `ImageArchiver.Wpf\BuildRelease.ps1` locally. Add `-LocalOnly` to build without uploading.
 
-The repository must stay public, because **Check for updates** reads its releases without logging in.
+The repository must stay public, because the update check reads its releases without logging in.
 
 ## License & Authorship
 

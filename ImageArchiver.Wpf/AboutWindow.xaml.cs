@@ -10,7 +10,7 @@ namespace ImageArchiver.Wpf;
 public partial class AboutWindow : Window
 {
     // Public GitHub repo whose releases BuildRelease.ps1 uploads to
-    private const string RepoUrl = "https://github.com/kreaton/ImageArchiver";
+    internal const string RepoUrl = "https://github.com/kreaton/ImageArchiver";
 
     private readonly UpdateManager _updateManager = new(new GithubSource(RepoUrl, accessToken: null, prerelease: false));
 
