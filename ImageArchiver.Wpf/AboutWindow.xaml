@@ -20,7 +20,7 @@
                    Text="Copies JPEG and HEIC photos from a messy folder tree into a tidy archive of year and month folders, and records every file in a catalog." />
 
         <TextBlock Margin="0,14,0,0" FontWeight="SemiBold">
-            <Run Text="© 2026 Per Hejndorf ·" />
+            <Hyperlink NavigateUri="https://github.com/kreaton" RequestNavigate="OnRepoLink" ToolTip="github.com/kreaton">© 2026 Per Hejndorf</Hyperlink><Run Text=" ·" />
             <Hyperlink NavigateUri="https://github.com/kreaton/ImageArchiver/blob/main/LICENSE" RequestNavigate="OnRepoLink">MIT License</Hyperlink>
         </TextBlock>
         <TextBlock Margin="0,2,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
@@ -28,6 +28,13 @@
         <TextBlock Margin="0,2,0,0">
             <Hyperlink x:Name="RepoLink" RequestNavigate="OnRepoLink">
                 <Run x:Name="RepoLinkText" />
+            </Hyperlink>
+        </TextBlock>
+        <!-- Buy Me a Coffee's own button, at the height their embed code uses for the small one. -->
+        <TextBlock Margin="0,14,0,0" HorizontalAlignment="Left">
+            <Hyperlink NavigateUri="https://www.buymeacoffee.com/phejndorf" RequestNavigate="OnRepoLink" TextDecorations="{x:Null}"
+                       ToolTip="buymeacoffee.com/phejndorf" AutomationProperties.Name="Buy me a coffee">
+                <Image Source="/Assets/bmc-button.png" Width="128" Height="36" RenderOptions.BitmapScalingMode="HighQuality" />
             </Hyperlink>
         </TextBlock>
 
