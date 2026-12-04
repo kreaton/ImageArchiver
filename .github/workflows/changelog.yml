@@ -1,0 +1,50 @@
+name: Changelog
+
+# Regenerates CHANGELOG.md after every successful release, and on demand.
+# It follows the "Release" run: a release made with GITHUB_TOKEN would not
+# trigger a "release: published" event here.
+on:
+  workflow_run:
+    workflows: ["Release"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# Two runs must not race to push the same file.
+concurrency:
+  group: changelog
+  cancel-in-progress: false
+
+permissions:
+  contents: write # commit CHANGELOG.md to main
+  actions: read   # list the workflow runs
+
+jobs:
+  changelog:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0 # the full history and all tags
+
+      - name: Generate CHANGELOG.md
+        run: bash .github/scripts/make-changelog.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      # A push made with GITHUB_TOKEN starts no other workflow, and [skip ci] makes sure of it,
+      # so this commit does not cause a new release.
+      - name: Commit if it changed
+        run: |
+          git add CHANGELOG.md
+          if git diff --cached --quiet; then
+            echo "CHANGELOG.md is up to date"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update CHANGELOG.md [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
