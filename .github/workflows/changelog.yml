@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write # commit CHANGELOG.md to main
+  contents: write # commit CHANGELOG.md to the changelog branch
   actions: read   # list the workflow runs
 
 jobs:
@@ -27,17 +27,23 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: main
-          fetch-depth: 0 # the full history and all tags
+          fetch-depth: 0 # the full history, all tags and the changelog branch
 
       - name: Generate CHANGELOG.md
-        run: bash .github/scripts/make-changelog.sh
+        run: bash .github/scripts/make-changelog.sh "$RUNNER_TEMP/CHANGELOG.md"
         env:
           GH_TOKEN: ${{ github.token }}
 
-      # A push made with GITHUB_TOKEN starts no other workflow, and [skip ci] makes sure of it,
-      # so this commit does not cause a new release.
-      - name: Commit if it changed
+      # The changelog lives only on its own "changelog" branch, so main never gets bot commits
+      # and nobody has to pull before pushing. The README links to the file on that branch.
+      - name: Commit to the changelog branch if it changed
         run: |
+          if git rev-parse --verify -q origin/changelog >/dev/null; then
+            git switch changelog
+          else
+            git switch --orphan changelog # a branch that holds nothing but CHANGELOG.md
+          fi
+          cp "$RUNNER_TEMP/CHANGELOG.md" CHANGELOG.md
           git add CHANGELOG.md
           if git diff --cached --quiet; then
             echo "CHANGELOG.md is up to date"
@@ -46,5 +52,4 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update CHANGELOG.md [skip ci]"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          git push origin changelog
